@@ -1,0 +1,116 @@
+{
+  "cases": [
+    {
+      "id": "replace-with-null-optional-columns",
+      "valid": true,
+      "input": {
+        "schema": {
+          "type": "struct",
+          "schema-id": 0,
+          "fields": [
+            { "id": 1, "name": "c1", "required": false, "type": "string" },
+            { "id": 2, "name": "c2", "required": false, "type": "int" },
+            { "id": 3, "name": "c3", "required": false, "type": "long" },
+            { "id": 4, "name": "c4", "required": false, "type": "date" },
+            { "id": 5, "name": "c5", "required": false, "type": "binary" },
+            {
+              "id": 6,
+              "name": "c6",
+              "required": false,
+              "type": { "type": "struct", "fields": [{ "id": 20, "name": "x", "required": true, "type": "int" }] }
+            },
+            {
+              "id": 7,
+              "name": "c7",
+              "required": false,
+              "type": { "type": "list", "element-id": 21, "element-required": true, "element": "int" }
+            }
+          ]
+        },
+        "rows": [
+          { "1": "a", "2": 1, "3": "1", "4": "2024-07-15", "5": "00", "6": { "20": 1 }, "7": [1] },
+          { "1": null, "2": null, "3": null, "4": null, "5": null, "6": null, "7": null }
+        ],
+        "read_restrictions": {
+          "required-column-projections": [
+            { "field-id": 1, "action": "replace-with-null" },
+            { "field-id": 2, "action": "replace-with-null" },
+            { "field-id": 3, "action": "replace-with-null" },
+            { "field-id": 4, "action": "replace-with-null" },
+            { "field-id": 5, "action": "replace-with-null" },
+            { "field-id": 6, "action": "replace-with-null" },
+            { "field-id": 7, "action": "replace-with-null" }
+          ]
+        }
+      },
+      "decoded": {
+        "rows": [
+          { "1": null, "2": null, "3": null, "4": null, "5": null, "6": null, "7": null },
+          { "1": null, "2": null, "3": null, "4": null, "5": null, "6": null, "7": null }
+        ]
+      },
+      "clause": "ReplaceWithNull: every optional column becomes null, and null stays null",
+      "spec_ref": "open-api/rest-catalog-open-api.yaml#/components/schemas/ReplaceWithNull"
+    },
+    {
+      "id": "replace-with-null-optional-list-element",
+      "valid": true,
+      "input": {
+        "schema": {
+          "type": "struct",
+          "schema-id": 0,
+          "fields": [
+            {
+              "id": 1,
+              "name": "l",
+              "required": false,
+              "type": { "type": "list", "element-id": 2, "element-required": false, "element": "string" }
+            }
+          ]
+        },
+        "rows": [{ "1": ["a", null, "b"] }, { "1": null }],
+        "read_restrictions": { "required-column-projections": [{ "field-id": 2, "action": "replace-with-null" }] }
+      },
+      "decoded": { "rows": [{ "1": [null, null, null] }, { "1": null }] },
+      "clause": "ReplaceWithNull: an optional list element becomes null in every position",
+      "spec_ref": "open-api/rest-catalog-open-api.yaml#/components/schemas/ReplaceWithNull"
+    },
+    {
+      "id": "replace-with-null-required-column-fails",
+      "valid": false,
+      "input": {
+        "schema": {
+          "type": "struct",
+          "schema-id": 0,
+          "fields": [{ "id": 1, "name": "c", "required": true, "type": "string" }]
+        },
+        "rows": [{ "1": "a" }],
+        "read_restrictions": { "required-column-projections": [{ "field-id": 1, "action": "replace-with-null" }] }
+      },
+      "clause": "ReplaceWithNull: a reader that receives replace-with-null for a required field must fail the query",
+      "spec_ref": "open-api/rest-catalog-open-api.yaml#/components/schemas/ReplaceWithNull"
+    },
+    {
+      "id": "replace-with-null-required-list-element-fails",
+      "valid": false,
+      "input": {
+        "schema": {
+          "type": "struct",
+          "schema-id": 0,
+          "fields": [
+            {
+              "id": 1,
+              "name": "l",
+              "required": false,
+              "type": { "type": "list", "element-id": 2, "element-required": true, "element": "string" }
+            }
+          ]
+        },
+        "rows": [{ "1": ["a"] }],
+        "read_restrictions": { "required-column-projections": [{ "field-id": 2, "action": "replace-with-null" }] }
+      },
+      "clause": "ReplaceWithNull: a required list element is a required field, so the reader must fail",
+      "spec_ref": "open-api/rest-catalog-open-api.yaml#/components/schemas/ReplaceWithNull"
+    }
+  ]
+}

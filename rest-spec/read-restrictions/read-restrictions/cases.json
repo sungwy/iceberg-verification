@@ -1,0 +1,87 @@
+{
+  "cases": [
+    {
+      "id": "read-restrictions-empty-object",
+      "valid": true,
+      "input": {
+        "schema": {
+          "type": "struct",
+          "schema-id": 0,
+          "fields": [
+            { "id": 1, "name": "id", "required": true, "type": "int" },
+            { "id": 2, "name": "country", "required": false, "type": "string" },
+            { "id": 3, "name": "card", "required": false, "type": "string" }
+          ]
+        },
+        "rows": [
+          { "1": 1, "2": "US", "3": "4111-1111-1111-4444" },
+          { "1": 2, "2": "CA", "3": "5500-0000-0000-0004" },
+          { "1": 3, "2": "US", "3": "3400-0000-0000-009" }
+        ],
+        "read_restrictions": {}
+      },
+      "decoded": {
+        "rows": [
+          { "1": 1, "2": "US", "3": "4111-1111-1111-4444" },
+          { "1": 2, "2": "CA", "3": "5500-0000-0000-0004" },
+          { "1": 3, "2": "US", "3": "3400-0000-0000-009" }
+        ]
+      },
+      "clause": "An empty ReadRestrictions object imposes no restrictions",
+      "spec_ref": "open-api/rest-catalog-open-api.yaml#/components/schemas/ReadRestrictions"
+    },
+    {
+      "id": "read-restrictions-empty-projections",
+      "valid": true,
+      "input": {
+        "schema": {
+          "type": "struct",
+          "schema-id": 0,
+          "fields": [
+            { "id": 1, "name": "id", "required": true, "type": "int" },
+            { "id": 2, "name": "country", "required": false, "type": "string" },
+            { "id": 3, "name": "card", "required": false, "type": "string" }
+          ]
+        },
+        "rows": [
+          { "1": 1, "2": "US", "3": "4111-1111-1111-4444" },
+          { "1": 2, "2": "CA", "3": "5500-0000-0000-0004" },
+          { "1": 3, "2": "US", "3": "3400-0000-0000-009" }
+        ],
+        "read_restrictions": { "required-column-projections": [] }
+      },
+      "decoded": {
+        "rows": [
+          { "1": 1, "2": "US", "3": "4111-1111-1111-4444" },
+          { "1": 2, "2": "CA", "3": "5500-0000-0000-0004" },
+          { "1": 3, "2": "US", "3": "3400-0000-0000-009" }
+        ]
+      },
+      "clause": "An empty required-column-projections list imposes no restrictions",
+      "spec_ref": "open-api/rest-catalog-open-api.yaml#/components/schemas/ReadRestrictions"
+    },
+    {
+      "id": "read-restrictions-unknown-action-fails",
+      "valid": false,
+      "input": {
+        "schema": {
+          "type": "struct",
+          "schema-id": 0,
+          "fields": [
+            { "id": 1, "name": "id", "required": true, "type": "int" },
+            { "id": 2, "name": "country", "required": false, "type": "string" },
+            { "id": 3, "name": "card", "required": false, "type": "string" }
+          ]
+        },
+        "rows": [
+          { "1": 1, "2": "US", "3": "4111-1111-1111-4444" },
+          { "1": 2, "2": "CA", "3": "5500-0000-0000-0004" },
+          { "1": 3, "2": "US", "3": "3400-0000-0000-009" }
+        ],
+        "read_restrictions": { "required-column-projections": [{ "field-id": 3, "action": "mask-everything" }] }
+      },
+      "clause": "A reader that cannot apply a returned action must fail the query",
+      "spec_ref": "open-api/rest-catalog-open-api.yaml#/components/schemas/ReadRestrictions"
+    }
+  ]
+}

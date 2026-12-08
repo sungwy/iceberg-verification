@@ -1,0 +1,54 @@
+{
+  "cases": [
+    {
+      "id": "show-last-4-spec-example",
+      "valid": true,
+      "input": {
+        "schema": {
+          "type": "struct",
+          "schema-id": 0,
+          "fields": [{ "id": 1, "name": "c", "required": false, "type": "string" }]
+        },
+        "rows": [{ "1": "4111-1111-1111-4444" }, { "1": null }],
+        "read_restrictions": { "required-column-projections": [{ "field-id": 1, "action": "show-last-4" }] }
+      },
+      "decoded": { "rows": [{ "1": "nnnn-nnnn-nnnn-4444" }, { "1": null }] },
+      "clause": "ShowLast4: the spec's example",
+      "spec_ref": "open-api/rest-catalog-open-api.yaml#/components/schemas/ShowLast4"
+    },
+    {
+      "id": "show-last-4-length-boundary",
+      "valid": true,
+      "input": {
+        "schema": {
+          "type": "struct",
+          "schema-id": 0,
+          "fields": [{ "id": 1, "name": "c", "required": false, "type": "string" }]
+        },
+        "rows": [{ "1": "" }, { "1": "abc" }, { "1": "abcd" }, { "1": "abcde" }, { "1": "12345" }, { "1": null }],
+        "read_restrictions": { "required-column-projections": [{ "field-id": 1, "action": "show-last-4" }] }
+      },
+      "decoded": {
+        "rows": [{ "1": "" }, { "1": "abc" }, { "1": "abcd" }, { "1": "xbcde" }, { "1": "n2345" }, { "1": null }]
+      },
+      "clause": "ShowLast4: values of 4 or fewer code points are returned unchanged",
+      "spec_ref": "open-api/rest-catalog-open-api.yaml#/components/schemas/ShowLast4"
+    },
+    {
+      "id": "show-last-4-code-points",
+      "valid": true,
+      "input": {
+        "schema": {
+          "type": "struct",
+          "schema-id": 0,
+          "fields": [{ "id": 1, "name": "c", "required": false, "type": "string" }]
+        },
+        "rows": [{ "1": "😀😀😀" }, { "1": "a😀😀😀😀" }, { "1": "1éé" }, { "1": null }],
+        "read_restrictions": { "required-column-projections": [{ "field-id": 1, "action": "show-last-4" }] }
+      },
+      "decoded": { "rows": [{ "1": "😀😀😀" }, { "1": "x😀😀😀😀" }, { "1": "néé" }, { "1": null }] },
+      "clause": "ShowLast4: lengths and positions count Unicode code points",
+      "spec_ref": "open-api/rest-catalog-open-api.yaml#/components/schemas/ShowLast4"
+    }
+  ]
+}

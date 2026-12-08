@@ -1,0 +1,81 @@
+{
+  "cases": [
+    {
+      "id": "sha-256-global-string",
+      "valid": true,
+      "input": {
+        "schema": {
+          "type": "struct",
+          "schema-id": 0,
+          "fields": [{ "id": 1, "name": "c", "required": false, "type": "string" }]
+        },
+        "rows": [{ "1": "" }, { "1": "abc" }, { "1": "é" }, { "1": null }],
+        "read_restrictions": { "required-column-projections": [{ "field-id": 1, "action": "sha-256-global" }] }
+      },
+      "decoded": {
+        "rows": [
+          { "1": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855" },
+          { "1": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad" },
+          { "1": "4a99557e4033c3539de2eb65472017cad5f9557f7a0625a09f1c3f6e2ba69c4c" },
+          { "1": null }
+        ]
+      },
+      "clause": "Sha256Global: a string hashes its UTF-8 bytes and returns 64 lowercase hex characters",
+      "spec_ref": "open-api/rest-catalog-open-api.yaml#/components/schemas/Sha256Global"
+    },
+    {
+      "id": "sha-256-global-int",
+      "valid": true,
+      "input": {
+        "schema": {
+          "type": "struct",
+          "schema-id": 0,
+          "fields": [{ "id": 1, "name": "c", "required": false, "type": "int" }]
+        },
+        "rows": [{ "1": 1 }, { "1": -1 }, { "1": 0 }, { "1": null }],
+        "read_restrictions": { "required-column-projections": [{ "field-id": 1, "action": "sha-256-global" }] }
+      },
+      "decoded": { "rows": [{ "1": 1927129959 }, { "1": 454268333 }, { "1": -1738457121 }, { "1": null }] },
+      "clause": "Sha256Global: an int hashes 4 little-endian bytes and returns the first 4 digest bytes as a little-endian int",
+      "spec_ref": "open-api/rest-catalog-open-api.yaml#/components/schemas/Sha256Global"
+    },
+    {
+      "id": "sha-256-global-long",
+      "valid": true,
+      "input": {
+        "schema": {
+          "type": "struct",
+          "schema-id": 0,
+          "fields": [{ "id": 1, "name": "c", "required": false, "type": "long" }]
+        },
+        "rows": [{ "1": "1" }, { "1": "-1" }, { "1": null }],
+        "read_restrictions": { "required-column-projections": [{ "field-id": 1, "action": "sha-256-global" }] }
+      },
+      "decoded": { "rows": [{ "1": "-6467378160175308932" }, { "1": "6759447113877070610" }, { "1": null }] },
+      "clause": "Sha256Global: a long hashes 8 little-endian bytes and returns the first 8 digest bytes as a little-endian long",
+      "spec_ref": "open-api/rest-catalog-open-api.yaml#/components/schemas/Sha256Global"
+    },
+    {
+      "id": "sha-256-global-binary",
+      "valid": true,
+      "input": {
+        "schema": {
+          "type": "struct",
+          "schema-id": 0,
+          "fields": [{ "id": 1, "name": "c", "required": false, "type": "binary" }]
+        },
+        "rows": [{ "1": "" }, { "1": "616263" }, { "1": null }],
+        "read_restrictions": { "required-column-projections": [{ "field-id": 1, "action": "sha-256-global" }] }
+      },
+      "decoded": {
+        "rows": [
+          { "1": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855" },
+          { "1": "BA7816BF8F01CFEA414140DE5DAE2223B00361A396177A9CB410FF61F20015AD" },
+          { "1": null }
+        ]
+      },
+      "clause": "Sha256Global: binary hashes its raw bytes and returns the full 32-byte digest",
+      "spec_ref": "open-api/rest-catalog-open-api.yaml#/components/schemas/Sha256Global"
+    }
+  ]
+}

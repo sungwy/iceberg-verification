@@ -18,7 +18,7 @@
 SHELL := bash
 PYTHON ?= python3
 PRETTIER := npx --no-install prettier
-FIXTURES := "table-spec/**/cases.json"
+FIXTURES := "{table-spec,rest-spec}/**/cases.json"
 VENV := .venv
 VENV_PYTHON := $(VENV)/bin/python
 VENV_STAMP := $(VENV)/.installed
@@ -49,7 +49,7 @@ lint: $(NODE_STAMP) ## Fail if any JSON fixture is not formatted
 validate: $(VENV_STAMP) ## Validate every cases.json against the JSON Schemas
 	$(VENV_PYTHON) dev/validate-fixtures.py
 
-# Each fixture is written into a scratch table-spec tree. The well-formed one must
+# Each fixture is written into a scratch spec tree. The well-formed one must
 # be accepted, so a validator that cannot run at all fails here; every malformed
 # one must be rejected by the validator itself (exit 1 and a FAILED report), not
 # by a crash.
@@ -57,20 +57,20 @@ selftest: $(VENV_STAMP) ## Check the validator accepts a good fixture and reject
 	@set -e; \
 	run_validator() { \
 	  d="$$(mktemp -d)"; \
-	  mkdir -p "$$d/table-spec/types/x"; \
-	  printf '%s' "$$1" > "$$d/table-spec/types/x/cases.json"; \
+	  mkdir -p "$$d/$${2:-table-spec/types/x}"; \
+	  printf '%s' "$$1" > "$$d/$${2:-table-spec/types/x}/cases.json"; \
 	  rc=0; out="$$($(VENV_PYTHON) dev/validate-fixtures.py "$$d" 2>&1)" || rc=$$?; \
 	  rm -rf "$$d"; \
 	}; \
 	assert_accept() { \
-	  run_validator "$$2"; \
+	  run_validator "$$2" "$$3"; \
 	  if [ "$$rc" -ne 0 ]; then \
 	    echo "FAILED: validator rejected a well-formed fixture ($$1)"; echo "$$out"; exit 1; \
 	  fi; \
 	  echo "ok: accepted ($$1)"; \
 	}; \
 	assert_reject() { \
-	  run_validator "$$2"; \
+	  run_validator "$$2" "$$3"; \
 	  if [ "$$rc" -ne 1 ] || ! grep -q '^FAILED: ' <<< "$$out"; then \
 	    echo "FAILED: validator did not reject a malformed fixture ($$1), exit code $$rc"; echo "$$out"; exit 1; \
 	  fi; \
@@ -85,6 +85,9 @@ selftest: $(VENV_STAMP) ## Check the validator accepts a good fixture and reject
 	assert_reject "decoded fixed carrying len not length" '{"cases":[{"id":"a","valid":true,"input":"fixed[16]","decoded":{"type":"fixed","len":16},"clause":"c","spec_ref":"s"}]}'; \
 	assert_reject "decoded unknown type name" '{"cases":[{"id":"a","valid":true,"input":"x","decoded":{"type":"notatype"},"clause":"c","spec_ref":"s"}]}'; \
 	assert_reject "decoded simple type with extra key" '{"cases":[{"id":"a","valid":true,"input":"int","decoded":{"type":"int","precision":9},"clause":"c","spec_ref":"s"}]}'; \
+	assert_accept "well-formed case under rest-spec" '{"cases":[{"id":"a","valid":true,"input":"x","decoded":"y","clause":"c","spec_ref":"s"}]}' rest-spec/x/y; \
+	assert_reject "valid:true with no decoded under rest-spec" '{"cases":[{"id":"a","valid":true,"input":"x","clause":"c","spec_ref":"s"}]}' rest-spec/x/y; \
+	assert_reject "duplicate id in a rest-spec surface" '{"cases":[{"id":"a","valid":true,"input":"x","decoded":"y","clause":"c","spec_ref":"s"},{"id":"a","valid":true,"input":"x","decoded":"y","clause":"c","spec_ref":"s"}]}' rest-spec/x/y; \
 	run_partition_transform_validator() { \
 	  d="$$(mktemp -d)"; \
 	  mkdir -p "$$d/table-spec/partition-transforms/$${2:-x}"; \
@@ -156,7 +159,20 @@ selftest: $(VENV_STAMP) ## Check the validator accepts a good fixture and reject
 	assert_partition_transform_reject "non-string binary bucket input" '{"cases":[{"id":"a","valid":true,"input":{"transform":"bucket[100]","source_type":"binary","values":[null,5]},"decoded":{"result_types":["int"],"values":[null,0]},"clause":"c","spec_ref":"s"}]}' 'cases/0/input/values/1' bucket; \
 	assert_partition_transform_reject "lowercase binary bucket input" '{"cases":[{"id":"a","valid":true,"input":{"transform":"bucket[100]","source_type":"binary","values":[null,"00ff"]},"decoded":{"result_types":["int"],"values":[null,0]},"clause":"c","spec_ref":"s"}]}' 'cases/0/input/values/1' bucket; \
 	assert_partition_transform_reject "non-string fixed bucket input" '{"cases":[{"id":"a","valid":true,"input":{"transform":"bucket[100]","source_type":"fixed[4]","values":[null,5]},"decoded":{"result_types":["int"],"values":[null,0]},"clause":"c","spec_ref":"s"}]}' 'cases/0/input/values/1' bucket; \
-	assert_partition_transform_reject "partition transform misspelled field" '{"cases":[{"id":"a","valid":true,"input":{"transform":"identity","source-type":"int","values":[1,null]},"decoded":{"result_types":["int"],"values":[1,null]},"clause":"c","spec_ref":"s"}]}'
+	assert_partition_transform_reject "partition transform misspelled field" '{"cases":[{"id":"a","valid":true,"input":{"transform":"identity","source-type":"int","values":[1,null]},"decoded":{"result_types":["int"],"values":[1,null]},"clause":"c","spec_ref":"s"}]}'; \
+	assert_read_restrictions_reject() { \
+	  run_validator "$$2" rest-spec/read-restrictions/x; \
+	  if [ "$$rc" -ne 1 ] || ! grep -q '^FAILED: ' <<< "$$out" || ! grep -Fq "$$3" <<< "$$out"; then \
+	    echo "FAILED: validator did not reject a malformed fixture ($$1) with '$$3', exit code $$rc"; echo "$$out"; exit 1; \
+	  fi; \
+	  echo "ok: rejected ($$1)"; \
+	}; \
+	assert_accept "computed mask-alphanum value" '{"cases":[{"id":"a","valid":true,"input":{"schema":{"type":"struct","schema-id":0,"fields":[{"id":1,"name":"a","required":false,"type":"string"}]},"rows":[{"1":"a1"},{"1":null}],"read_restrictions":{"required-column-projections":[{"field-id":1,"action":"mask-alphanum"}]}},"decoded":{"rows":[{"1":"xn"},{"1":null}]},"clause":"c","spec_ref":"open-api/rest-catalog-open-api.yaml#/components/schemas/MaskAlphanum"}]}' rest-spec/read-restrictions/x; \
+	assert_read_restrictions_reject "incorrect mask-alphanum value" '{"cases":[{"id":"a","valid":true,"input":{"schema":{"type":"struct","schema-id":0,"fields":[{"id":1,"name":"a","required":false,"type":"string"}]},"rows":[{"1":"a1"}],"read_restrictions":{"required-column-projections":[{"field-id":1,"action":"mask-alphanum"}]}},"decoded":{"rows":[{"1":"xx"}]},"clause":"c","spec_ref":"open-api/rest-catalog-open-api.yaml#/components/schemas/MaskAlphanum"}]}' 'expected rows differ'; \
+	assert_read_restrictions_reject "non-ASCII digit masked as n" '{"cases":[{"id":"a","valid":true,"input":{"schema":{"type":"struct","schema-id":0,"fields":[{"id":1,"name":"a","required":false,"type":"string"}]},"rows":[{"1":"٣"}],"read_restrictions":{"required-column-projections":[{"field-id":1,"action":"mask-alphanum"}]}},"decoded":{"rows":[{"1":"n"}]},"clause":"c","spec_ref":"open-api/rest-catalog-open-api.yaml#/components/schemas/MaskAlphanum"}]}' 'expected rows differ'; \
+	assert_read_restrictions_reject "valid case the reader must fail" '{"cases":[{"id":"a","valid":true,"input":{"schema":{"type":"struct","schema-id":0,"fields":[{"id":1,"name":"a","required":false,"type":"string"}]},"rows":[{"1":"a"}],"read_restrictions":{"required-column-projections":[{"field-id":1,"action":"show-last-4"},{"field-id":1,"action":"mask-alphanum"}]}},"decoded":{"rows":[{"1":"a"}]},"clause":"c","spec_ref":"open-api/rest-catalog-open-api.yaml#/components/schemas/ReadRestrictions"}]}' 'the reader must fail'; \
+	assert_read_restrictions_reject "invalid case that applies cleanly" '{"cases":[{"id":"a","valid":false,"input":{"schema":{"type":"struct","schema-id":0,"fields":[{"id":1,"name":"a","required":false,"type":"string"}]},"rows":[{"1":"a"}],"read_restrictions":{"required-column-projections":[{"field-id":1,"action":"mask-alphanum"}]}},"clause":"c","spec_ref":"open-api/rest-catalog-open-api.yaml#/components/schemas/ReadRestrictions"}]}' 'apply without failing'; \
+	assert_read_restrictions_reject "action outside its Applicable to set" '{"cases":[{"id":"a","valid":false,"input":{"schema":{"type":"struct","schema-id":0,"fields":[{"id":1,"name":"a","required":false,"type":"string"}]},"rows":[{"1":"a"}],"read_restrictions":{"required-column-projections":[{"field-id":1,"action":"truncate-to-year"}]}},"clause":"c","spec_ref":"open-api/rest-catalog-open-api.yaml#/components/schemas/ReadRestrictions"}]}' 'does not settle'
 
 license: ## Check ASF license headers with Apache RAT
 	dev/check-license

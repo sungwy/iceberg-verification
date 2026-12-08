@@ -1,0 +1,54 @@
+{
+  "cases": [
+    {
+      "id": "show-first-4-spec-example",
+      "valid": true,
+      "input": {
+        "schema": {
+          "type": "struct",
+          "schema-id": 0,
+          "fields": [{ "id": 1, "name": "c", "required": false, "type": "string" }]
+        },
+        "rows": [{ "1": "iceberg16112018@apache.org" }, { "1": null }],
+        "read_restrictions": { "required-column-projections": [{ "field-id": 1, "action": "show-first-4" }] }
+      },
+      "decoded": { "rows": [{ "1": "icebxxxnnnnnnnn@xxxxxx.xxx" }, { "1": null }] },
+      "clause": "ShowFirst4: the spec's example",
+      "spec_ref": "open-api/rest-catalog-open-api.yaml#/components/schemas/ShowFirst4"
+    },
+    {
+      "id": "show-first-4-length-boundary",
+      "valid": true,
+      "input": {
+        "schema": {
+          "type": "struct",
+          "schema-id": 0,
+          "fields": [{ "id": 1, "name": "c", "required": false, "type": "string" }]
+        },
+        "rows": [{ "1": "" }, { "1": "abc" }, { "1": "abcd" }, { "1": "abcde" }, { "1": "12345" }, { "1": null }],
+        "read_restrictions": { "required-column-projections": [{ "field-id": 1, "action": "show-first-4" }] }
+      },
+      "decoded": {
+        "rows": [{ "1": "" }, { "1": "abc" }, { "1": "abcd" }, { "1": "abcdx" }, { "1": "1234n" }, { "1": null }]
+      },
+      "clause": "ShowFirst4: values of 4 or fewer code points are returned unchanged",
+      "spec_ref": "open-api/rest-catalog-open-api.yaml#/components/schemas/ShowFirst4"
+    },
+    {
+      "id": "show-first-4-code-points",
+      "valid": true,
+      "input": {
+        "schema": {
+          "type": "struct",
+          "schema-id": 0,
+          "fields": [{ "id": 1, "name": "c", "required": false, "type": "string" }]
+        },
+        "rows": [{ "1": "😀😀😀" }, { "1": "😀😀😀😀😀" }, { "1": "éée" }, { "1": null }],
+        "read_restrictions": { "required-column-projections": [{ "field-id": 1, "action": "show-first-4" }] }
+      },
+      "decoded": { "rows": [{ "1": "😀😀😀" }, { "1": "😀😀😀😀x" }, { "1": "ééx" }, { "1": null }] },
+      "clause": "ShowFirst4: lengths and positions count Unicode code points",
+      "spec_ref": "open-api/rest-catalog-open-api.yaml#/components/schemas/ShowFirst4"
+    }
+  ]
+}

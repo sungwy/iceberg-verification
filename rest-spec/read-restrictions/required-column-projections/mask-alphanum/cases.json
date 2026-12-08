@@ -1,0 +1,68 @@
+{
+  "cases": [
+    {
+      "id": "mask-alphanum-spec-example",
+      "valid": true,
+      "input": {
+        "schema": {
+          "type": "struct",
+          "schema-id": 0,
+          "fields": [{ "id": 1, "name": "c", "required": false, "type": "string" }]
+        },
+        "rows": [{ "1": "iceberg16112018@apache.org" }, { "1": null }],
+        "read_restrictions": { "required-column-projections": [{ "field-id": 1, "action": "mask-alphanum" }] }
+      },
+      "decoded": { "rows": [{ "1": "xxxxxxxnnnnnnnn@xxxxxx.xxx" }, { "1": null }] },
+      "clause": "MaskAlphanum: the spec's example",
+      "spec_ref": "open-api/rest-catalog-open-api.yaml#/components/schemas/MaskAlphanum"
+    },
+    {
+      "id": "mask-alphanum-kept-punctuation",
+      "valid": true,
+      "input": {
+        "schema": {
+          "type": "struct",
+          "schema-id": 0,
+          "fields": [{ "id": 1, "name": "c", "required": false, "type": "string" }]
+        },
+        "rows": [{ "1": "(555) 010-9999, a.b@c" }, { "1": "a_b:c/d#e+f!g" }, { "1": "" }, { "1": null }],
+        "read_restrictions": { "required-column-projections": [{ "field-id": 1, "action": "mask-alphanum" }] }
+      },
+      "decoded": { "rows": [{ "1": "(nnn)xnnn-nnnn,xx.x@x" }, { "1": "xxxxxxxxxxxxx" }, { "1": "" }, { "1": null }] },
+      "clause": "MaskAlphanum: ( ) , . - @ are kept; whitespace and other punctuation become x",
+      "spec_ref": "open-api/rest-catalog-open-api.yaml#/components/schemas/MaskAlphanum"
+    },
+    {
+      "id": "mask-alphanum-non-ascii-digits",
+      "valid": true,
+      "input": {
+        "schema": {
+          "type": "struct",
+          "schema-id": 0,
+          "fields": [{ "id": 1, "name": "c", "required": false, "type": "string" }]
+        },
+        "rows": [{ "1": "١٢٣ １２" }, { "1": "Ⅻ7" }, { "1": null }],
+        "read_restrictions": { "required-column-projections": [{ "field-id": 1, "action": "mask-alphanum" }] }
+      },
+      "decoded": { "rows": [{ "1": "xxxxxx" }, { "1": "xn" }, { "1": null }] },
+      "clause": "MaskAlphanum: only U+0030 to U+0039 become n; every other character, including non-ASCII digits, becomes x",
+      "spec_ref": "open-api/rest-catalog-open-api.yaml#/components/schemas/MaskAlphanum"
+    },
+    {
+      "id": "mask-alphanum-code-points",
+      "valid": true,
+      "input": {
+        "schema": {
+          "type": "struct",
+          "schema-id": 0,
+          "fields": [{ "id": 1, "name": "c", "required": false, "type": "string" }]
+        },
+        "rows": [{ "1": "😀1" }, { "1": "é" }, { "1": null }],
+        "read_restrictions": { "required-column-projections": [{ "field-id": 1, "action": "mask-alphanum" }] }
+      },
+      "decoded": { "rows": [{ "1": "xn" }, { "1": "xx" }, { "1": null }] },
+      "clause": "MaskAlphanum: rules apply per Unicode code point, not per UTF-16 unit or grapheme",
+      "spec_ref": "open-api/rest-catalog-open-api.yaml#/components/schemas/MaskAlphanum"
+    }
+  ]
+}

@@ -1,0 +1,256 @@
+{
+  "cases": [
+    {
+      "id": "mask-to-fixed-value-primitives",
+      "valid": true,
+      "input": {
+        "schema": {
+          "type": "struct",
+          "schema-id": 0,
+          "fields": [
+            { "id": 1, "name": "boolean_1", "required": false, "type": "boolean" },
+            { "id": 2, "name": "int_2", "required": false, "type": "int" },
+            { "id": 3, "name": "long_3", "required": false, "type": "long" },
+            { "id": 4, "name": "float_4", "required": false, "type": "float" },
+            { "id": 5, "name": "double_5", "required": false, "type": "double" },
+            { "id": 6, "name": "decimal_6", "required": false, "type": "decimal(9, 2)" },
+            { "id": 7, "name": "decimal_7", "required": false, "type": "decimal(38, 0)" },
+            { "id": 8, "name": "string_8", "required": false, "type": "string" },
+            { "id": 9, "name": "date_9", "required": false, "type": "date" },
+            { "id": 10, "name": "time_10", "required": false, "type": "time" },
+            { "id": 11, "name": "timestamp_11", "required": false, "type": "timestamp" },
+            { "id": 12, "name": "timestamptz_12", "required": false, "type": "timestamptz" },
+            { "id": 13, "name": "timestamp_ns_13", "required": false, "type": "timestamp_ns" },
+            { "id": 14, "name": "timestamptz_ns_14", "required": false, "type": "timestamptz_ns" },
+            { "id": 15, "name": "uuid_15", "required": false, "type": "uuid" },
+            { "id": 16, "name": "fixed_16", "required": false, "type": "fixed[4]" },
+            { "id": 17, "name": "binary_17", "required": false, "type": "binary" }
+          ]
+        },
+        "rows": [
+          {
+            "1": true,
+            "2": 42,
+            "3": "42",
+            "4": 1.5,
+            "5": -2.25,
+            "6": "14.20",
+            "7": "-7",
+            "8": "secret",
+            "9": "2024-07-15",
+            "10": "13:45:30.123456",
+            "11": "2024-07-15T13:45:30.123456",
+            "12": "2024-07-15T13:45:30.123456+00:00",
+            "13": "2024-07-15T13:45:30.123456789",
+            "14": "2024-07-15T13:45:30.123456789+00:00",
+            "15": "f79c3e09-677c-4bbd-a479-3f349cb785e7",
+            "16": "DEADBEEF",
+            "17": "0102"
+          },
+          {
+            "1": null,
+            "2": null,
+            "3": null,
+            "4": null,
+            "5": null,
+            "6": null,
+            "7": null,
+            "8": null,
+            "9": null,
+            "10": null,
+            "11": null,
+            "12": null,
+            "13": null,
+            "14": null,
+            "15": null,
+            "16": null,
+            "17": null
+          }
+        ],
+        "read_restrictions": {
+          "required-column-projections": [
+            { "field-id": 1, "action": "mask-to-fixed-value" },
+            { "field-id": 2, "action": "mask-to-fixed-value" },
+            { "field-id": 3, "action": "mask-to-fixed-value" },
+            { "field-id": 4, "action": "mask-to-fixed-value" },
+            { "field-id": 5, "action": "mask-to-fixed-value" },
+            { "field-id": 6, "action": "mask-to-fixed-value" },
+            { "field-id": 7, "action": "mask-to-fixed-value" },
+            { "field-id": 8, "action": "mask-to-fixed-value" },
+            { "field-id": 9, "action": "mask-to-fixed-value" },
+            { "field-id": 10, "action": "mask-to-fixed-value" },
+            { "field-id": 11, "action": "mask-to-fixed-value" },
+            { "field-id": 12, "action": "mask-to-fixed-value" },
+            { "field-id": 13, "action": "mask-to-fixed-value" },
+            { "field-id": 14, "action": "mask-to-fixed-value" },
+            { "field-id": 15, "action": "mask-to-fixed-value" },
+            { "field-id": 16, "action": "mask-to-fixed-value" },
+            { "field-id": 17, "action": "mask-to-fixed-value" }
+          ]
+        }
+      },
+      "decoded": {
+        "rows": [
+          {
+            "1": false,
+            "2": 0,
+            "3": "0",
+            "4": 0.0,
+            "5": 0.0,
+            "6": "0.00",
+            "7": "0",
+            "8": "XXXXXXXX",
+            "9": "1970-01-01",
+            "10": "00:00:00",
+            "11": "1970-01-01T00:00:00",
+            "12": "1970-01-01T00:00:00+00:00",
+            "13": "1970-01-01T00:00:00.000000000",
+            "14": "1970-01-01T00:00:00.000000000+00:00",
+            "15": "00000000-0000-0000-0000-000000000000",
+            "16": "00000000",
+            "17": ""
+          },
+          {
+            "1": false,
+            "2": 0,
+            "3": "0",
+            "4": 0.0,
+            "5": 0.0,
+            "6": "0.00",
+            "7": "0",
+            "8": "XXXXXXXX",
+            "9": "1970-01-01",
+            "10": "00:00:00",
+            "11": "1970-01-01T00:00:00",
+            "12": "1970-01-01T00:00:00+00:00",
+            "13": "1970-01-01T00:00:00.000000000",
+            "14": "1970-01-01T00:00:00.000000000+00:00",
+            "15": "00000000-0000-0000-0000-000000000000",
+            "16": "00000000",
+            "17": ""
+          }
+        ]
+      },
+      "clause": "MaskToFixedValue: the listed fixed value for each primitive type; null input is also replaced",
+      "spec_ref": "open-api/rest-catalog-open-api.yaml#/components/schemas/MaskToFixedValue"
+    },
+    {
+      "id": "mask-to-fixed-value-nested",
+      "valid": true,
+      "input": {
+        "schema": {
+          "type": "struct",
+          "schema-id": 0,
+          "fields": [
+            {
+              "id": 1,
+              "name": "s",
+              "required": false,
+              "type": {
+                "type": "struct",
+                "fields": [
+                  { "id": 11, "name": "a", "required": false, "type": "int" },
+                  { "id": 12, "name": "b", "required": true, "type": "string" },
+                  {
+                    "id": 13,
+                    "name": "c",
+                    "required": false,
+                    "type": { "type": "list", "element-id": 14, "element-required": true, "element": "int" }
+                  },
+                  {
+                    "id": 15,
+                    "name": "d",
+                    "required": false,
+                    "type": {
+                      "type": "map",
+                      "key-id": 16,
+                      "key": "string",
+                      "value-id": 17,
+                      "value-required": false,
+                      "value": "int"
+                    }
+                  },
+                  {
+                    "id": 18,
+                    "name": "e",
+                    "required": false,
+                    "type": {
+                      "type": "struct",
+                      "fields": [{ "id": 19, "name": "f", "required": false, "type": "boolean" }]
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "id": 2,
+              "name": "l",
+              "required": false,
+              "type": { "type": "list", "element-id": 3, "element-required": false, "element": "string" }
+            },
+            {
+              "id": 4,
+              "name": "m",
+              "required": false,
+              "type": {
+                "type": "map",
+                "key-id": 5,
+                "key": "int",
+                "value-id": 6,
+                "value-required": true,
+                "value": "string"
+              }
+            }
+          ]
+        },
+        "rows": [
+          {
+            "1": { "11": 5, "12": "x", "13": [1, 2], "15": { "keys": ["k"], "values": [1] }, "18": { "19": true } },
+            "2": ["a", null],
+            "4": { "keys": [1, 2], "values": ["x", "y"] }
+          },
+          { "1": null, "2": null, "4": null }
+        ],
+        "read_restrictions": {
+          "required-column-projections": [
+            { "field-id": 1, "action": "mask-to-fixed-value" },
+            { "field-id": 2, "action": "mask-to-fixed-value" },
+            { "field-id": 4, "action": "mask-to-fixed-value" }
+          ]
+        }
+      },
+      "decoded": {
+        "rows": [
+          {
+            "1": { "11": 0, "12": "XXXXXXXX", "13": [], "15": { "keys": [], "values": [] }, "18": { "19": false } },
+            "2": [],
+            "4": { "keys": [], "values": [] }
+          },
+          {
+            "1": { "11": 0, "12": "XXXXXXXX", "13": [], "15": { "keys": [], "values": [] }, "18": { "19": false } },
+            "2": [],
+            "4": { "keys": [], "values": [] }
+          }
+        ]
+      },
+      "clause": "MaskToFixedValue: list is [], map is {}, and struct sets each field to its fixed value recursively",
+      "spec_ref": "open-api/rest-catalog-open-api.yaml#/components/schemas/MaskToFixedValue"
+    },
+    {
+      "id": "mask-to-fixed-value-required-column",
+      "valid": true,
+      "input": {
+        "schema": {
+          "type": "struct",
+          "schema-id": 0,
+          "fields": [{ "id": 1, "name": "c", "required": true, "type": "string" }]
+        },
+        "rows": [{ "1": "a" }, { "1": "" }],
+        "read_restrictions": { "required-column-projections": [{ "field-id": 1, "action": "mask-to-fixed-value" }] }
+      },
+      "decoded": { "rows": [{ "1": "XXXXXXXX" }, { "1": "XXXXXXXX" }] },
+      "clause": "MaskToFixedValue: applies to a required column",
+      "spec_ref": "open-api/rest-catalog-open-api.yaml#/components/schemas/MaskToFixedValue"
+    }
+  ]
+}

@@ -1,0 +1,254 @@
+{
+  "cases": [
+    {
+      "id": "rules-unlisted-columns-unchanged",
+      "valid": true,
+      "input": {
+        "schema": {
+          "type": "struct",
+          "schema-id": 0,
+          "fields": [
+            { "id": 1, "name": "name", "required": false, "type": "string" },
+            { "id": 2, "name": "card", "required": false, "type": "string" }
+          ]
+        },
+        "rows": [{ "1": "Ann 1", "2": "4111-1111-1111-4444" }],
+        "read_restrictions": { "required-column-projections": [{ "field-id": 2, "action": "show-last-4" }] }
+      },
+      "decoded": { "rows": [{ "1": "Ann 1", "2": "nnnn-nnnn-nnnn-4444" }] },
+      "clause": "Columns not listed are not subject to any required action; a result is returned under the original field id",
+      "spec_ref": "open-api/rest-catalog-open-api.yaml#/components/schemas/ReadRestrictions/properties/required-column-projections"
+    },
+    {
+      "id": "rules-duplicate-field-id-fails",
+      "valid": false,
+      "input": {
+        "schema": {
+          "type": "struct",
+          "schema-id": 0,
+          "fields": [{ "id": 1, "name": "card", "required": false, "type": "string" }]
+        },
+        "rows": [{ "1": "4111-1111-1111-4444" }],
+        "read_restrictions": {
+          "required-column-projections": [
+            { "field-id": 1, "action": "show-last-4" },
+            { "field-id": 1, "action": "mask-alphanum" }
+          ]
+        }
+      },
+      "clause": "Rule 3: a duplicate field-id in required-column-projections must fail the query",
+      "spec_ref": "open-api/rest-catalog-open-api.yaml#/components/schemas/ReadRestrictions/properties/required-column-projections"
+    },
+    {
+      "id": "rules-duplicate-identical-projection-fails",
+      "valid": false,
+      "input": {
+        "schema": {
+          "type": "struct",
+          "schema-id": 0,
+          "fields": [{ "id": 1, "name": "card", "required": false, "type": "string" }]
+        },
+        "rows": [{ "1": "4111-1111-1111-4444" }],
+        "read_restrictions": {
+          "required-column-projections": [
+            { "field-id": 1, "action": "show-last-4" },
+            { "field-id": 1, "action": "show-last-4" }
+          ]
+        }
+      },
+      "clause": "Rule 3: a duplicate field-id fails even when both projections name the same action",
+      "spec_ref": "open-api/rest-catalog-open-api.yaml#/components/schemas/ReadRestrictions/properties/required-column-projections"
+    },
+    {
+      "id": "rules-map-key-fails",
+      "valid": false,
+      "input": {
+        "schema": {
+          "type": "struct",
+          "schema-id": 0,
+          "fields": [
+            {
+              "id": 1,
+              "name": "m",
+              "required": false,
+              "type": {
+                "type": "map",
+                "key-id": 2,
+                "key": "string",
+                "value-id": 3,
+                "value-required": false,
+                "value": "string"
+              }
+            }
+          ]
+        },
+        "rows": [{ "1": { "keys": ["k1"], "values": ["v1"] } }],
+        "read_restrictions": { "required-column-projections": [{ "field-id": 2, "action": "mask-alphanum" }] }
+      },
+      "clause": "Rule 4: a projection that targets a map's key field-id must fail the query",
+      "spec_ref": "open-api/rest-catalog-open-api.yaml#/components/schemas/ReadRestrictions/properties/required-column-projections"
+    },
+    {
+      "id": "rules-map-value-applies",
+      "valid": true,
+      "input": {
+        "schema": {
+          "type": "struct",
+          "schema-id": 0,
+          "fields": [
+            {
+              "id": 1,
+              "name": "m",
+              "required": false,
+              "type": {
+                "type": "map",
+                "key-id": 2,
+                "key": "string",
+                "value-id": 3,
+                "value-required": false,
+                "value": "string"
+              }
+            }
+          ]
+        },
+        "rows": [{ "1": { "keys": ["k1", "k2"], "values": ["a1", null] } }],
+        "read_restrictions": { "required-column-projections": [{ "field-id": 3, "action": "mask-alphanum" }] }
+      },
+      "decoded": { "rows": [{ "1": { "keys": ["k1", "k2"], "values": ["xn", null] } }] },
+      "clause": "A projection on a map's value field-id applies to every value and leaves keys unchanged",
+      "spec_ref": "open-api/rest-catalog-open-api.yaml#/components/schemas/ReadRestrictions/properties/required-column-projections"
+    },
+    {
+      "id": "rules-unread-column-not-applied",
+      "valid": true,
+      "input": {
+        "schema": {
+          "type": "struct",
+          "schema-id": 0,
+          "fields": [
+            { "id": 1, "name": "name", "required": false, "type": "string" },
+            { "id": 2, "name": "card", "required": false, "type": "string" }
+          ]
+        },
+        "rows": [{ "1": "Ann", "2": "4111-1111-1111-4444" }],
+        "read_restrictions": { "required-column-projections": [{ "field-id": 2, "action": "show-last-4" }] },
+        "projected_field_ids": [1]
+      },
+      "decoded": { "rows": [{ "1": "Ann" }] },
+      "clause": "Rule 5: a projection on a column that is not read does not apply",
+      "spec_ref": "open-api/rest-catalog-open-api.yaml#/components/schemas/ReadRestrictions/properties/required-column-projections"
+    },
+    {
+      "id": "rules-nested-and-child-fails",
+      "valid": false,
+      "input": {
+        "schema": {
+          "type": "struct",
+          "schema-id": 0,
+          "fields": [
+            {
+              "id": 1,
+              "name": "address",
+              "required": false,
+              "type": {
+                "type": "struct",
+                "fields": [
+                  { "id": 3, "name": "city", "required": false, "type": "string" },
+                  { "id": 4, "name": "zip", "required": false, "type": "string" }
+                ]
+              }
+            }
+          ]
+        },
+        "rows": [{ "1": { "3": "Paris", "4": "75001" } }],
+        "read_restrictions": {
+          "required-column-projections": [
+            { "field-id": 1, "action": "replace-with-null" },
+            { "field-id": 4, "action": "show-last-4" }
+          ]
+        }
+      },
+      "clause": "Rule 6: projections on both a struct and a field nested within it must fail the query",
+      "spec_ref": "open-api/rest-catalog-open-api.yaml#/components/schemas/ReadRestrictions/properties/required-column-projections"
+    },
+    {
+      "id": "rules-list-and-element-fails",
+      "valid": false,
+      "input": {
+        "schema": {
+          "type": "struct",
+          "schema-id": 0,
+          "fields": [
+            {
+              "id": 1,
+              "name": "l",
+              "required": false,
+              "type": { "type": "list", "element-id": 2, "element-required": false, "element": "string" }
+            }
+          ]
+        },
+        "rows": [{ "1": ["a"] }],
+        "read_restrictions": {
+          "required-column-projections": [
+            { "field-id": 1, "action": "replace-with-null" },
+            { "field-id": 2, "action": "mask-alphanum" }
+          ]
+        }
+      },
+      "clause": "Rule 6: projections on both a list and its element must fail the query",
+      "spec_ref": "open-api/rest-catalog-open-api.yaml#/components/schemas/ReadRestrictions/properties/required-column-projections"
+    },
+    {
+      "id": "rules-struct-field-applies",
+      "valid": true,
+      "input": {
+        "schema": {
+          "type": "struct",
+          "schema-id": 0,
+          "fields": [
+            {
+              "id": 1,
+              "name": "address",
+              "required": false,
+              "type": {
+                "type": "struct",
+                "fields": [
+                  { "id": 3, "name": "city", "required": false, "type": "string" },
+                  { "id": 4, "name": "zip", "required": false, "type": "string" }
+                ]
+              }
+            }
+          ]
+        },
+        "rows": [{ "1": { "3": "Paris", "4": "94105-1234" } }, { "1": null }],
+        "read_restrictions": { "required-column-projections": [{ "field-id": 4, "action": "show-last-4" }] }
+      },
+      "decoded": { "rows": [{ "1": { "3": "Paris", "4": "nnnnn-1234" } }, { "1": null }] },
+      "clause": "A projection on a field inside a struct applies to that field only; a null struct stays null",
+      "spec_ref": "open-api/rest-catalog-open-api.yaml#/components/schemas/ReadRestrictions/properties/required-column-projections"
+    },
+    {
+      "id": "rules-list-element-applies",
+      "valid": true,
+      "input": {
+        "schema": {
+          "type": "struct",
+          "schema-id": 0,
+          "fields": [
+            {
+              "id": 1,
+              "name": "l",
+              "required": false,
+              "type": { "type": "list", "element-id": 2, "element-required": false, "element": "string" }
+            }
+          ]
+        },
+        "rows": [{ "1": ["a1", null, "(9)"] }],
+        "read_restrictions": { "required-column-projections": [{ "field-id": 2, "action": "mask-alphanum" }] }
+      },
+      "decoded": { "rows": [{ "1": ["xn", null, "(n)"] }] },
+      "clause": "A projection on a list's element field-id applies to every element",
+      "spec_ref": "open-api/rest-catalog-open-api.yaml#/components/schemas/ReadRestrictions/properties/required-column-projections"
+    }
+  ]
+}
