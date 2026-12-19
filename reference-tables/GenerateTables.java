@@ -19,7 +19,6 @@
 package org.apache.iceberg.verification;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import java.io.File;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -378,21 +377,25 @@ public class GenerateTables {
         "  %-22s v%d  snapshots=%d%n", name, formatVersion, size(table.snapshots()));
   }
 
-  static String indexEntries() {
+  static String indexEntries() throws IOException {
     StringBuilder json = new StringBuilder();
     int i = 0;
     for (Map.Entry<String, String[]> e : entries.entrySet()) {
       String[] v = e.getValue();
       json.append("    {\n")
-          .append("      \"name\": \"").append(e.getKey()).append("\",\n")
+          .append("      \"name\": ").append(quote(e.getKey())).append(",\n")
           .append("      \"format-version\": ").append(v[0]).append(",\n")
-          .append("      \"written-by\": \"").append(v[1]).append("\",\n")
-          .append("      \"data-file-format\": \"").append(v[2]).append("\",\n")
-          .append("      \"metadata\": \"").append(v[3]).append("\",\n")
-          .append("      \"description\": \"").append(v[4]).append("\"\n")
+          .append("      \"written-by\": ").append(quote(v[1])).append(",\n")
+          .append("      \"data-file-format\": ").append(quote(v[2])).append(",\n")
+          .append("      \"metadata\": ").append(quote(v[3])).append(",\n")
+          .append("      \"description\": ").append(quote(v[4])).append("\n")
           .append("    }").append(++i < entries.size() ? ",\n" : "\n");
     }
     return json.toString();
+  }
+
+  static String quote(String value) throws IOException {
+    return JsonUtil.mapper().writeValueAsString(value);
   }
 
   static int size(Iterable<?> iterable) {
@@ -405,7 +408,9 @@ public class GenerateTables {
 
   static void deleteRecursively(Path path) throws IOException {
     try (Stream<Path> walk = Files.walk(path)) {
-      walk.sorted(Comparator.reverseOrder()).map(Path::toFile).forEach(File::delete);
+      for (Path p : walk.sorted(Comparator.reverseOrder()).toArray(Path[]::new)) {
+        Files.delete(p);
+      }
     }
   }
 }
